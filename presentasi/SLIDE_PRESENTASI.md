@@ -70,3 +70,4 @@
 - **Model ML Terbaik:** **Random Forest** atau **XGBoost** (tahan terhadap non-linearitas, fitur campuran, dan *outliers* yang dipertahankan).
 - **Penanganan Imbalance:** Gunakan **SMOTE** atau `class_weight="balanced"` pada data latih.
 - **Tindak Lanjut HR:** Evaluasi beban lembur dan insentif khususnya di departemen **Sales**.
+

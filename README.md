@@ -32,3 +32,4 @@ jupyter notebook notebooks/EDA_Employee_Attrition.ipynb
 - **Departemen Paling Rentan:** **Sales (34,1%)**, dibandingkan IT & Finance (20,0%).
 - **Pendorong Utama:** Kepuasan kerja rendah (`r = -0,346`) dan jam lembur tinggi (`r = +0,262`).
 - **Rekomendasi Model:** **Random Forest** / **XGBoost** dengan **SMOTE** untuk menangani ketidakseimbangan kelas pada data latih.
+

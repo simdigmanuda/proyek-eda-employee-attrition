@@ -169,3 +169,4 @@ Jika Anda memiliki file CSV asli dari kantor/tempat kerja:
 2. Ubah nama file pada `pd.read_csv(...)` di `notebooks/EDA_Employee_Attrition.ipynb`.
 3. Sesuaikan nama kolom numerik (`num_cols`) dan kategorikal di notebook, lalu jalankan ulang seluruh sel di Google Colab.
 4. Perbarui angka-angka statistik dan temuan pada `LAPORAN_EDA_UTS.md` dan `presentasi/SLIDE_PRESENTASI.md` sesuai output baru dari notebook.
+

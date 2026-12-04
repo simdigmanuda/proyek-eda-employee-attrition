@@ -208,3 +208,4 @@ Strategi yang dipilih disesuaikan dengan konteks domain HR:
    - Karena kelas target tidak seimbang (75,8% `No` vs 24,2% `Yes`), terapkan teknik **SMOTE** (*Synthetic Minority Over-sampling Technique*) atau parameter `class_weight="balanced"` hanya pada data latih (*training set*) saat pemodelan.
 3. **Rekomendasi Bisnis (HR)**:
    - Evaluasi beban kerja dan skema kompensasi lembur khususnya di departemen **Sales**, serta lakukan survei kepuasan berkala bagi karyawan dengan jam lembur > 15 jam/bulan.
+
