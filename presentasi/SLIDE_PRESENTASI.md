@@ -1,73 +1,106 @@
 # Slide Presentasi EDA (Pertemuan 6 & 7)
-**Judul:** *Exploratory Data Analysis (EDA): Analisis Faktor Risiko Employee Attrition (Data Kepegawaian Sekolah/Yayasan)*
+**Topik:** Analisis Faktor Risiko Pengunduran Diri Guru & Karyawan (*Employee Attrition*)
 
 ---
 
-## Slide 1: Judul & Latar Belakang Masalah
-- **Judul:** Analisis Eksploratif Faktor Risiko Pengunduran Diri Guru & Karyawan (*Employee Attrition*)
-- **Masalah Bisnis:** Risiko *attrition* mencapai **33,3%** (28 dari 84 pegawai), berdampak pada kontinuitas pembelajaran & biaya rekrutmen.
-- **Tipe Masalah:** Klasifikasi Biner (`attrition`: Yes / No).
-- **Metrik Keberhasilan:** **F1-Score** & **ROC-AUC** (karena target tidak seimbang: 66,7% `No` vs 33,3% `Yes`).
+## Slide 1: Judul & Masalah yang Ingin Diselesaikan
+- **Judul:** Analisis Data Kepegawaian untuk Mencegah Pengunduran Diri (*Employee Attrition*)
+- **Masalah Utama:**
+  - Di dataset kepegawaian ini, **33,3%** pegawai (28 dari 84 orang) berisiko mengundurkan diri (`attrition = Yes`).
+  - Jika guru atau staf keluar mendadak, sekolah harus mencari pengganti lagi dan proses belajar mengajar bisa terganggu.
+- **Tujuan:** Menemukan penyebab utama pegawai ingin keluar dan menyiapkan data yang bersih untuk prediksi.
+- **Jenis Tugas & Tolok Ukur:** Klasifikasi (`Yes` / `No`), diukur dengan **F1-Score** dan **ROC-AUC** (karena jumlah `No` lebih banyak dari `Yes`).
+
+> **Cara Menjelaskan (Singkat):** *"Studi kasus ini menggunakan data kepegawaian sekolah/yayasan yang sudah dianonimkan. Fokusnya adalah mencari tahu apa yang membuat guru atau karyawan berisiko mengundurkan diri."*
 
 ---
 
-## Slide 2: Profil Dataset & Kualitas Data Awal
-- **Sumber:** Data Kepegawaian Tempat Kerja (dianonimkan menjadi `pegawai_id`, tanpa NIK/KK/Nama/Alamat + penyesuaian kolom numerik).
-- **Ukuran Awal:** 86 baris × 15 kolom → **84 baris unik** (2 duplikat dihapus).
-- **Temuan Kualitas Data Nyata:**
-  - *Missing values* pada `status_pernikahan` (13,95%), `penghasilan_juta` (4,65%), `kepuasan_kerja` (3,49%), `tmt_mulai_tugas` & `masa_kerja_tahun` (1,16%).
-  - Inkonsistensi kategori nyata: `"Menikah"` (40) vs `"Sudah Menikah"` (1).
+## Slide 2: Mengenal Data & Masalah Data Awal
+- **Sumber Data:** Data HRIS internal sekolah/yayasan (86 baris mentah → **84 pegawai unik** setelah hapus 2 baris duplikat).
+- **Privasi Terjaga:** Nama, NIK, No. KK, dan Alamat dihapus, diganti kode `PEG-001` sampai `PEG-084`.
+- **Masalah Kualitas Data yang Ditemukan:**
+  1. **Data Duplikat:** Ada 2 baris data ganda.
+  2. **Penulisan Tidak Seragam:** Di kolom `status_pernikahan`, ada tulisan **`"Menikah"`** (40 orang) dan **`"Sudah Menikah"`** (1 orang) — padahal artinya sama.
+  3. **Data Kosong (*Missing Values*):** Paling banyak di `status_pernikahan` (12 baris / 13,95%).
+
+![Persentase Data Kosong per Kolom](images/01_missing_values.svg)
+
+> **Cara Menjelaskan (Singkat):** *"Sebelum dianalisis, data mentah diperiksa dulu. Ternyata ada 2 data ganda, penulisan 'Menikah' dan 'Sudah Menikah' yang tidak seragam, serta beberapa kolom yang kosong seperti terlihat di grafik."*
 
 ---
 
-## Slide 3: Penanganan Missing Values & Pembersihan Data
-- **Deduplikasi & Standardisasi:** Menghapus 2 duplikat, menyamakan `"Sudah Menikah"` → `"Menikah"`, konversi `tmt_mulai_tugas` ke `datetime`.
-- **Strategi Imputasi (MCAR/MAR):**
-  - `masa_kerja_tahun` & `penghasilan_juta` → **Median** (`5,2` tahun & `Rp4,44` juta).
-  - `kepuasan_kerja` & `status_pernikahan` → **Modus** (`3` & `"Menikah"`).
+## Slide 3: Cara Membersihkan Data
+1. **Hapus Duplikat:** 86 baris menjadi **84 data pegawai unik**.
+2. **Seragamkan Kategori:** Mengubah `"Sudah Menikah"` menjadi `"Menikah"`.
+3. **Isi Data Kosong (Imputasi) — tidak asal hapus baris karena datanya hanya 84:**
+   - **Angka miring** (`masa_kerja_tahun`, `penghasilan_juta`) diisi dengan **Nilai Tengah (Median)**: `5,2` tahun dan `Rp4,44` juta.
+   - **Kategori / Skor** (`status_pernikahan`, `kepuasan_kerja`) diisi dengan **Nilai Tersering (Modus)**: `"Menikah"` dan skor `3`.
+
+> **Cara Menjelaskan (Singkat):** *"Karena jumlah pegawai hanya 84, baris yang kosong tidak kami hapus supaya datanya tidak hilang. Data angka diisi dengan nilai tengah (median), sedangkan data kategori diisi dengan nilai yang paling sering muncul (modus)."*
 
 ---
 
-## Slide 4: Karakteristik & Distribusi Data
-- **Penghasilan (`penghasilan_juta`):** Mean Rp5,39 juta, Median Rp4,44 juta, *Skewness* = **3,812** (*highly right-skewed*), *Kurtosis* = 16,939.
-- **Jam Lembur (`jam_lembur_bulan`):** Mean 9,27 jam/bulan, *Skewness* = **1,682**.
-- **Hasil Transformasi (`log1p`):**
-  - *Skewness* `penghasilan_juta` turun dari **3,812 → 1,547**.
-  - *Skewness* `jam_lembur_bulan` turun dari **1,682 → -0,417**.
+## Slide 4: Sebaran Data & Perbaikan Kemiringan (*Log Transform*)
+- **Kondisi Awal:** Penghasilan dan jam lembur menumpuk di angka kecil, tetapi ada beberapa angka yang sangat tinggi (*skewed* / miring ke kanan):
+  - `penghasilan_juta`: rata-rata Rp5,39 juta, median Rp4,44 juta (*Skewness* = **3,812**).
+  - `jam_lembur_bulan`: rata-rata 9,27 jam, median 7,50 jam (*Skewness* = **1,682**).
+- **Solusi (`log1p`):** Data diperhalus dengan fungsi logaritma agar lebih seimbang dan siap dipakai model *Machine Learning*.
+
+![Perbaikan Skewness dengan Log1p](images/02_transformasi_log.svg)
+
+> **Cara Menjelaskan (Singkat):** *"Grafik ini menunjukkan bahwa setelah ditransformasi dengan logaritma, kemiringan data penghasilan turun drastis dari 3,81 menjadi 1,55 dan jam lembur dari 1,68 menjadi -0,42 sehingga lebih seimbang."*
 
 ---
 
-## Slide 5: Transformasi, Encoding & Feature Engineering
-- **Scaling:** `StandardScaler` (`log_penghasilan`) & `MinMaxScaler` (`jam_lembur_bulan`).
-- **Encoding:**
-  - *Ordinal Encoding* → `pendidikan` (`SMA/SMK < D3 < S1 < S2`).
-  - *One-Hot Encoding* → `jenis_kelamin`, `status_pernikahan`, `status_pekerjaan`, `status_kepegawaian`.
-- **Feature Engineering:** `tmt_tahun`, `penghasilan_per_tahun_kerja`, dan `kelompok_usia` (*Muda*, *Produktif*, *Senior*).
+## Slide 5: Penyesuaian Skala, Kode Angka & Fitur Baru
+Agar data bisa dibaca oleh komputer (*Machine Learning*):
+1. **Penyamakan Skala (*Scaling*):**
+   - `StandardScaler` untuk penghasilan, `MinMaxScaler` (0 sampai 1) untuk jam lembur.
+2. **Ubah Teks ke Angka (*Encoding*):**
+   - Pendidikan berjenjang (`SMA/SMK` = 0, `D3` = 1, `S1` = 2, `S2` = 3).
+   - Kategori tanpa urutan (`jenis_kelamin`, `status_kepegawaian`, dll.) diubah menjadi kolom `0 / 1` (*One-Hot Encoding*).
+3. **Fitur Baru (*Feature Engineering*):**
+   - `tmt_tahun` (tahun mulai bekerja), `penghasilan_per_tahun_kerja`, dan `kelompok_usia` (*Muda*, *Produktif*, *Senior*).
+
+> **Cara Menjelaskan (Singkat):** *"Komputer hanya bisa menghitung angka. Jadi teks seperti tingkat pendidikan dan status kepegawaian kami ubah ke angka, lalu kami buat fitur baru seperti kelompok usia."*
 
 ---
 
-## Slide 6: Penanganan Pencilan (*Outliers*)
-- **Deteksi (IQR & Z-Score):**
-  - `penghasilan_juta`: 6 *outliers* (IQR, batas Rp8,96 juta) / 2 (Z-score).
-  - `jam_lembur_bulan`: 4 *outliers* (IQR, batas 26,5 jam) / 3 (Z-score).
-- **Keputusan Domain SDM:**
-  - *Capping (Persentil 97)*: `penghasilan_juta` agar gaji struktural senior (Rp24–28 juta) tidak mendistorsi model.
-  - *Retention*: `jam_lembur_bulan` dipertahankan karena mencerminkan beban kerja nyata.
+## Slide 6: Penanganan Data Ekstrem (*Outliers*)
+- **Temuan Data Ekstrem (Metode IQR):**
+  - `penghasilan_juta`: 6 data di atas Rp8,96 juta (maksimal Rp28,80 juta).
+  - `jam_lembur_bulan`: 4 data di atas 26,5 jam/bulan (maksimal 38 jam).
+- **Keputusan Praktis:**
+  - **Penghasilan dibatasi (*Capping* di persentil 97):** Supaya gaji pimpinan/struktural yang tinggi tidak merusak rata-rata model, tanpa harus menghapus orangnya.
+  - **Jam lembur dipertahankan:** Karena jam lembur tinggi (misalnya tugas kepanitiaan) memang kejadian nyata yang bisa membuat pegawai kelelahan.
+
+> **Cara Menjelaskan (Singkat):** *"Untuk data ekstrem, tidak semuanya dihapus. Gaji tinggi kami batasi nilainya agar tidak mengganggu perhitungan, sedangkan jam lembur tinggi tetap kami simpan karena itu kondisi nyata di lapangan."*
 
 ---
 
 ## Slide 7: Temuan Utama (*Key Insights*)
-1. **Status Kepegawaian Berpengaruh Besar:**
-   - **GTT** memiliki risiko *attrition* tertinggi (**43,1%**), disusul **KTT (25,0%)** dan **KTY (20,0%)**.
-   - **GTY** mencatat **0,0%** *attrition* (stabil).
-2. **Korelasi Terkuat terhadap `attrition`:**
-   - **Kepuasan Kerja (`r = -0,350`):** Semakin rendah kepuasan, semakin tinggi risiko *resign*.
-   - **Masa Kerja (`r = -0,281`):** Pegawai baru lebih rentan keluar.
-   - **Jam Lembur (`r = +0,206`):** Beban tugas tambahan tinggi meningkatkan risiko *resign*.
+1. **Status Kepegawaian Sangat Berpengaruh:**
+   - **GTT (Guru Tidak Tetap)** memiliki risiko keluar paling tinggi: **43,1%** (22 dari 51 orang).
+   - **GTY (Guru Tetap Yayasan)** sangat stabil: **0,0%** risiko keluar (0 dari 10 orang).
+
+![Tingkat Risiko Attrition per Status Kepegawaian](images/03_attrition_kepegawaian.svg)
+
+2. **3 Faktor Paling Berkaitan dengan Keinginan Keluar:**
+   - **Kepuasan Kerja (`r = -0,350`):** Semakin tidak puas, semakin besar risiko keluar.
+   - **Masa Kerja (`r = -0,281`):** Pegawai baru lebih rentan keluar dibanding yang sudah lama.
+   - **Jam Lembur (`r = +0,206`):** Semakin banyak tugas tambahan/lembur, risiko keluar ikut naik.
+
+![Faktor Pendorong Attrition](images/04_korelasi_attrition.svg)
+
+> **Cara Menjelaskan (Singkat):** *"Dari dua grafik ini terlihat jelas: risiko keluar paling tinggi ada di GTT (43,1%), sedangkan GTY 0%. Faktor pendorong utamanya adalah kepuasan kerja rendah, masa kerja masih baru, dan beban lembur tinggi."*
 
 ---
 
-## Slide 8: Rekomendasi Model & Langkah Selanjutnya
-- **Model ML Terbaik:** **Random Forest** atau **XGBoost** (cocok untuk data campuran, non-linear, dan *outliers* yang dipertahankan).
-- **Penanganan Imbalance:** Gunakan **SMOTE** atau `class_weight="balanced"` pada data latih.
-- **Tindak Lanjut SDM:** Prioritaskan pembinaan & jalur pengangkatan bagi **GTT/KTT** masa kerja < 5 tahun serta pemerataan beban tugas tambahan.
+## Slide 8: Kesimpulan & Rekomendasi
+- **Rekomendasi Model Prediksi:** Gunakan **Random Forest** atau **XGBoost** (kuat menghadapi data campuran dan nilai ekstrem), ditambah teknik **SMOTE** agar kelas `Yes` (33,3%) seimbang saat latihan model.
+- **Saran untuk Manajemen Sekolah/Yayasan:**
+  1. Buat jalur evaluasi & pengangkatan yang jelas bagi **GTT dan KTT** dengan masa kerja di bawah 5 tahun.
+  2. Pemerataan beban tugas tambahan/kepanitiaan agar tidak menumpuk pada pegawai tertentu.
+  3. Lakukan survei kepuasan kerja berkala untuk mendeteksi keluhan lebih awal.
+
+> **Cara Menjelaskan (Singkat):** *"Sebagai penutup, untuk tahap pemodelan kami sarankan Random Forest atau XGBoost dengan SMOTE. Sedangkan untuk kebijakan sekolah, fokus utamanya adalah pembinaan GTT/KTT baru dan pemerataan beban tugas tambahan."*
