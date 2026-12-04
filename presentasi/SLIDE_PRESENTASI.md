@@ -11,7 +11,7 @@
 - **Tujuan:** Menemukan penyebab utama pegawai ingin keluar dan menyiapkan data yang bersih untuk prediksi.
 - **Jenis Tugas & Tolok Ukur:** Klasifikasi (`Yes` / `No`), diukur dengan **F1-Score** dan **ROC-AUC** (karena jumlah `No` lebih banyak dari `Yes`).
 
-> **Cara Menjelaskan (Singkat):** *"Studi kasus ini menggunakan data kepegawaian sekolah/yayasan yang sudah dianonimkan. Fokusnya adalah mencari tahu apa yang membuat guru atau karyawan berisiko mengundurkan diri."*
+> **Note:** *"Studi kasus ini menggunakan data kepegawaian sekolah/yayasan yang sudah dianonimkan. Fokusnya adalah mencari tahu apa yang membuat guru atau karyawan berisiko mengundurkan diri."*
 
 ---
 
@@ -25,7 +25,7 @@
 
 ![Persentase Data Kosong per Kolom](images/01_missing_values.svg)
 
-> **Cara Menjelaskan (Singkat):** *"Sebelum dianalisis, data mentah diperiksa dulu. Ternyata ada 2 data ganda, penulisan 'Menikah' dan 'Sudah Menikah' yang tidak seragam, serta beberapa kolom yang kosong seperti terlihat di grafik."*
+> **Note:** *"Sebelum dianalisis, data mentah diperiksa dulu. Ternyata ada 2 data ganda, penulisan 'Menikah' dan 'Sudah Menikah' yang tidak seragam, serta beberapa kolom yang kosong seperti terlihat di grafik."*
 
 ---
 
@@ -36,7 +36,7 @@
    - **Angka miring** (`masa_kerja_tahun`, `penghasilan_juta`) diisi dengan **Nilai Tengah (Median)**: `5,2` tahun dan `Rp4,44` juta.
    - **Kategori / Skor** (`status_pernikahan`, `kepuasan_kerja`) diisi dengan **Nilai Tersering (Modus)**: `"Menikah"` dan skor `3`.
 
-> **Cara Menjelaskan (Singkat):** *"Karena jumlah pegawai hanya 84, baris yang kosong tidak kami hapus supaya datanya tidak hilang. Data angka diisi dengan nilai tengah (median), sedangkan data kategori diisi dengan nilai yang paling sering muncul (modus)."*
+> **Note:** *"Karena jumlah pegawai hanya 84, baris yang kosong tidak kami hapus supaya datanya tidak hilang. Data angka diisi dengan nilai tengah (median), sedangkan data kategori diisi dengan nilai yang paling sering muncul (modus)."*
 
 ---
 
@@ -48,7 +48,7 @@
 
 ![Perbaikan Skewness dengan Log1p](images/02_transformasi_log.svg)
 
-> **Cara Menjelaskan (Singkat):** *"Grafik ini menunjukkan bahwa setelah ditransformasi dengan logaritma, kemiringan data penghasilan turun drastis dari 3,81 menjadi 1,55 dan jam lembur dari 1,68 menjadi -0,42 sehingga lebih seimbang."*
+> **Note:** *"Grafik ini menunjukkan bahwa setelah ditransformasi dengan logaritma, kemiringan data penghasilan turun drastis dari 3,81 menjadi 1,55 dan jam lembur dari 1,68 menjadi -0,42 sehingga lebih seimbang."*
 
 ---
 
@@ -62,7 +62,7 @@ Agar data bisa dibaca oleh komputer (*Machine Learning*):
 3. **Fitur Baru (*Feature Engineering*):**
    - `tmt_tahun` (tahun mulai bekerja), `penghasilan_per_tahun_kerja`, dan `kelompok_usia` (*Muda*, *Produktif*, *Senior*).
 
-> **Cara Menjelaskan (Singkat):** *"Komputer hanya bisa menghitung angka. Jadi teks seperti tingkat pendidikan dan status kepegawaian kami ubah ke angka, lalu kami buat fitur baru seperti kelompok usia."*
+> **Note:** *"Komputer hanya bisa menghitung angka. Jadi teks seperti tingkat pendidikan dan status kepegawaian kami ubah ke angka, lalu kami buat fitur baru seperti kelompok usia."*
 
 ---
 
@@ -74,7 +74,7 @@ Agar data bisa dibaca oleh komputer (*Machine Learning*):
   - **Penghasilan dibatasi (*Capping* di persentil 97):** Supaya gaji pimpinan/struktural yang tinggi tidak merusak rata-rata model, tanpa harus menghapus orangnya.
   - **Jam lembur dipertahankan:** Karena jam lembur tinggi (misalnya tugas kepanitiaan) memang kejadian nyata yang bisa membuat pegawai kelelahan.
 
-> **Cara Menjelaskan (Singkat):** *"Untuk data ekstrem, tidak semuanya dihapus. Gaji tinggi kami batasi nilainya agar tidak mengganggu perhitungan, sedangkan jam lembur tinggi tetap kami simpan karena itu kondisi nyata di lapangan."*
+> **Note:** *"Untuk data ekstrem, tidak semuanya dihapus. Gaji tinggi kami batasi nilainya agar tidak mengganggu perhitungan, sedangkan jam lembur tinggi tetap kami simpan karena itu kondisi nyata di lapangan."*
 
 ---
 
@@ -92,7 +92,7 @@ Agar data bisa dibaca oleh komputer (*Machine Learning*):
 
 ![Faktor Pendorong Attrition](images/04_korelasi_attrition.svg)
 
-> **Cara Menjelaskan (Singkat):** *"Dari dua grafik ini terlihat jelas: risiko keluar paling tinggi ada di GTT (43,1%), sedangkan GTY 0%. Faktor pendorong utamanya adalah kepuasan kerja rendah, masa kerja masih baru, dan beban lembur tinggi."*
+> **Note:** *"Dari dua grafik ini terlihat jelas: risiko keluar paling tinggi ada di GTT (43,1%), sedangkan GTY 0%. Faktor pendorong utamanya adalah kepuasan kerja rendah, masa kerja masih baru, dan beban lembur tinggi."*
 
 ---
 
@@ -103,4 +103,4 @@ Agar data bisa dibaca oleh komputer (*Machine Learning*):
   2. Pemerataan beban tugas tambahan/kepanitiaan agar tidak menumpuk pada pegawai tertentu.
   3. Lakukan survei kepuasan kerja berkala untuk mendeteksi keluhan lebih awal.
 
-> **Cara Menjelaskan (Singkat):** *"Sebagai penutup, untuk tahap pemodelan kami sarankan Random Forest atau XGBoost dengan SMOTE. Sedangkan untuk kebijakan sekolah, fokus utamanya adalah pembinaan GTT/KTT baru dan pemerataan beban tugas tambahan."*
+> **Note:** *"Sebagai penutup, untuk tahap pemodelan kami sarankan Random Forest atau XGBoost dengan SMOTE. Sedangkan untuk kebijakan sekolah, fokus utamanya adalah pembinaan GTT/KTT baru dan pemerataan beban tugas tambahan."*
