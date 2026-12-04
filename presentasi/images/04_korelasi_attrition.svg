@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" viewBox="0 0 760 360">
+  <rect width="760" height="360" fill="#ffffff" rx="12"/>
+  <text x="380" y="36" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1e293b">Faktor Pendorong Attrition (Korelasi Pearson r)</text>
+  <text x="380" y="58" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#64748b">Negatif = menurunkan risiko keluar | Positif = menaikkan risiko keluar</text>
+
+  <!-- Center zero line at x=440, scale 500px per 1.0 -->
+  <line x1="440" y1="85" x2="440" y2="325" stroke="#64748b" stroke-width="1.5"/>
+
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1e293b">
+    <text x="180" y="116" text-anchor="end" font-weight="bold">kepuasan_kerja</text>
+    <rect x="265" y="98" width="175" height="26" fill="#3b82f6" rx="4"/>
+    <text x="255" y="116" text-anchor="end" font-weight="bold" fill="#1d4ed8">r = -0,350</text>
+
+    <text x="180" y="164" text-anchor="end" font-weight="bold">masa_kerja_tahun</text>
+    <rect x="299" y="146" width="141" height="26" fill="#60a5fa" rx="4"/>
+    <text x="289" y="164" text-anchor="end" font-weight="bold" fill="#2563eb">r = -0,281</text>
+
+    <text x="180" y="212" text-anchor="end" font-weight="bold">jam_lembur_bulan</text>
+    <rect x="440" y="194" width="103" height="26" fill="#ef4444" rx="4"/>
+    <text x="553" y="212" font-weight="bold" fill="#b91c1c">r = +0,206</text>
+
+    <text x="180" y="260" text-anchor="end" font-weight="bold">penghasilan_juta</text>
+    <rect x="362" y="242" width="78" height="26" fill="#93c5fd" rx="4"/>
+    <text x="352" y="260" text-anchor="end" font-weight="bold" fill="#2563eb">r = -0,155</text>
+
+    <text x="180" y="308" text-anchor="end" font-weight="bold">usia</text>
+    <rect x="373" y="290" width="67" height="26" fill="#bfdbfe" rx="4"/>
+    <text x="363" y="308" text-anchor="end" font-weight="bold" fill="#3b82f6">r = -0,133</text>
+  </g>
+</svg>

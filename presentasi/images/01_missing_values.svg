@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" viewBox="0 0 760 360">
+  <rect width="760" height="360" fill="#ffffff" rx="12"/>
+  <text x="380" y="36" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1e293b">Persentase Data Kosong (Missing Values) per Kolom</text>
+  <text x="380" y="58" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#64748b">Total 86 baris mentah (sebelum pembersihan &amp; imputasi)</text>
+
+  <!-- Bars (max 15% = 420px) -->
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#334155">
+    <text x="190" y="106" text-anchor="end">status_pernikahan</text>
+    <rect x="205" y="88" width="390" height="26" fill="#ef4444" rx="4"/>
+    <text x="605" y="106" font-weight="bold" fill="#b91c1c">13,95% (12 baris)</text>
+
+    <text x="190" y="156" text-anchor="end">penghasilan_juta</text>
+    <rect x="205" y="138" width="130" height="26" fill="#f97316" rx="4"/>
+    <text x="345" y="156" font-weight="bold" fill="#c2410c">4,65% (4 baris)</text>
+
+    <text x="190" y="206" text-anchor="end">kepuasan_kerja</text>
+    <rect x="205" y="188" width="98" height="26" fill="#f59e0b" rx="4"/>
+    <text x="313" y="206" font-weight="bold" fill="#b45309">3,49% (3 baris)</text>
+
+    <text x="190" y="256" text-anchor="end">tmt_mulai_tugas</text>
+    <rect x="205" y="238" width="33" height="26" fill="#3b82f6" rx="4"/>
+    <text x="248" y="256" font-weight="bold" fill="#1d4ed8">1,16% (1 baris)</text>
+
+    <text x="190" y="306" text-anchor="end">masa_kerja_tahun</text>
+    <rect x="205" y="288" width="33" height="26" fill="#3b82f6" rx="4"/>
+    <text x="248" y="306" font-weight="bold" fill="#1d4ed8">1,16% (1 baris)</text>
+  </g>
+</svg>

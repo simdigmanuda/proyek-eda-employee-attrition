@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" viewBox="0 0 760 360">
+  <rect width="760" height="360" fill="#ffffff" rx="12"/>
+  <text x="380" y="36" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1e293b">Perbaikan Kemiringan Data (Skewness) dengan Log1p</text>
+  <text x="380" y="58" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#64748b">Nilai mendekati 0 berarti distribusi data semakin simetris / normal</text>
+
+  <!-- Legend -->
+  <rect x="230" y="75" width="16" height="16" fill="#f97316" rx="3"/>
+  <text x="252" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">Sebelum Transformasi</text>
+  <rect x="410" y="75" width="16" height="16" fill="#10b981" rx="3"/>
+  <text x="432" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">Sesudah log(x + 1)</text>
+
+  <!-- Baseline y=290 (0), scale 45px per unit -->
+  <line x1="100" y1="290" x2="680" y2="290" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="85" y="294" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">0</text>
+  <line x1="100" y1="200" x2="680" y2="200" stroke="#e2e8f0" stroke-dasharray="4"/>
+  <text x="85" y="204" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">2</text>
+  <line x1="100" y1="110" x2="680" y2="110" stroke="#e2e8f0" stroke-dasharray="4"/>
+  <text x="85" y="114" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#64748b">4</text>
+
+  <!-- Group 1: penghasilan_juta (3.812 -> 1.547) -->
+  <rect x="190" y="118" width="70" height="172" fill="#f97316" rx="4"/>
+  <text x="225" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#c2410c">3,812</text>
+  <rect x="275" y="220" width="70" height="70" fill="#10b981" rx="4"/>
+  <text x="310" y="214" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#047857">1,547</text>
+  <text x="267" y="335" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1e293b">penghasilan_juta</text>
+
+  <!-- Group 2: jam_lembur_bulan (1.682 -> -0.417) -->
+  <rect x="450" y="214" width="70" height="76" fill="#f97316" rx="4"/>
+  <text x="485" y="208" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#c2410c">1,682</text>
+  <rect x="535" y="290" width="70" height="19" fill="#10b981" rx="4"/>
+  <text x="570" y="324" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#047857">-0,417</text>
+  <text x="527" y="346" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#1e293b">jam_lembur_bulan</text>
+</svg>
