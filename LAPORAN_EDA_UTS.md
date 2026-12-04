@@ -1,23 +1,23 @@
 # LAPORAN EXPLORATORY DATA ANALYSIS (EDA)
-**Studi Kasus: Analisis Faktor Penyebab Pengunduran Diri Karyawan (*Employee Attrition*)**
+**Studi Kasus: Analisis Faktor Risiko Pengunduran Diri Guru & Karyawan (*Employee Attrition*) pada Institusi Pendidikan**
 
 ---
 
 ## Bab 1: Pendahuluan & Memahami Masalah (*Understanding the Problem*)
 
 ### 1.1 Latar Belakang Masalah dan Tujuan Utama
-Tingkat pengunduran diri karyawan (*employee attrition*) yang tinggi berdampak langsung pada biaya rekrutmen, hilangnya pengetahuan organisasi (*institutional knowledge*), serta menurunnya produktivitas tim. Pada dataset HR internal ini, tercatat **24,2%** karyawan mengundurkan diri (`attrition = Yes`).
+Tingkat pengunduran diri (*employee attrition*) pada guru dan tenaga kependidikan berdampak langsung pada kontinuitas pembelajaran, biaya rekrutmen ulang, serta hilangnya pengalaman institusional. Pada dataset kepegawaian nyata tempat kerja yang telah dianonimkan dan disesuaikan ini, tercatat risiko *attrition* sebesar **33,3%** (`attrition = Yes`, yaitu 28 dari 84 pegawai unik), dengan konsentrasi tinggi pada pegawai berstatus tidak tetap.
 
 **Tujuan utama** proyek EDA ini adalah:
-1. Mengidentifikasi faktor-faktor utama yang memengaruhi keputusan karyawan untuk mengundurkan diri (seperti jam lembur, kepuasan kerja, gaji, masa kerja, dan departemen).
-2. Menyiapkan dataset yang bersih, terstruktur, dan siap digunakan pada tahap pemodelan *Machine Learning*.
+1. Mengidentifikasi faktor-faktor utama yang memengaruhi risiko pengunduran diri guru dan karyawan (seperti status kepegawaian `GTY/GTT/KTY/KTT/PTT`, kepuasan kerja, masa kerja, jam lembur/tugas tambahan, dan penghasilan).
+2. Membersihkan dan menyiapkan dataset yang terstruktur serta aman secara privasi untuk tahap pemodelan *Machine Learning*.
 
 ### 1.2 Tipe Masalah
-Masalah ini termasuk **Supervised Learning — Klasifikasi Biner (*Binary Classification*)**, karena variabel target `attrition` hanya memiliki dua kelas diskrit: **`Yes`** (mengundurkan diri) dan **`No`** (bertahan).
+Masalah ini termasuk **Supervised Learning — Klasifikasi Biner (*Binary Classification*)**, karena variabel target `attrition` hanya memiliki dua kelas diskrit: **`Yes`** (berisiko/mengundurkan diri) dan **`No`** (bertahan).
 
 ### 1.3 Metrik Keberhasilan
-Karena proporsi kelas target tidak seimbang (**75,8% `No`** vs **24,2% `Yes`**), metrik *Accuracy* saja dapat menyesatkan. Oleh karena itu, metrik keberhasilan yang ditetapkan untuk tahap pemodelan nanti adalah:
-- **F1-Score (kelas `Yes`)**: Menyeimbangkan *Precision* dan *Recall* agar model mampu mendeteksi karyawan berisiko *resign* tanpa terlalu banyak *false alarm*.
+Karena proporsi kelas target tidak seimbang (**66,7% `No`** vs **33,3% `Yes`**), metrik *Accuracy* saja dapat menyesatkan. Metrik keberhasilan yang ditetapkan untuk tahap pemodelan adalah:
+- **F1-Score (kelas `Yes`)**: Menyeimbangkan *Precision* dan *Recall* agar model mampu mendeteksi pegawai berisiko *resign* tanpa terlalu banyak *false alarm*.
 - **ROC-AUC Score**: Mengukur kemampuan model membedakan kelas `Yes` dan `No` di berbagai *threshold*.
 
 ---
@@ -25,148 +25,152 @@ Karena proporsi kelas target tidak seimbang (**75,8% `No`** vs **24,2% `Yes`**),
 ## Bab 2: Memahami Data (*Understanding the Data*)
 
 ### 2.1 Pengumpulan Data (*Data Collection*)
-- **Identifikasi Sumber Data**: Data berasal dari sistem HRIS (*Human Resource Information System*) internal perusahaan yang diekspor ke format CSV (`data/employee_attrition_hr.csv`).
-- **Akses dan Ekstraksi Data**: Data mentah diekstrak dan dimuat menggunakan pustaka `pandas` di Python melalui fungsi `pd.read_csv("../data/employee_attrition_hr.csv")`.
+- **Identifikasi Sumber Data**: Data berasal dari catatan administrasi kepegawaian (HRIS) sekolah/yayasan tempat kerja yang diekspor ke format CSV (`data/employee_attrition_hr.csv`). Untuk menjaga privasi, atribut sensitif (Nama, NIK, No. KK, dan Alamat) telah dianonimkan menjadi `pegawai_id` (`PEG-001` – `PEG-084`), dengan sedikit penyesuaian kolom numerik (`penghasilan_juta`, `jam_lembur_bulan`, `kepuasan_kerja`, dan target `attrition`).
+- **Akses dan Ekstraksi Data**: Data dimuat menggunakan pustaka `pandas` di Python melalui `pd.read_csv(...)`.
 
 ### 2.2 Deskripsi dan Eksplorasi Awal Data (*Data Description & Initial Exploration*)
-- **Inspeksi Struktur Data**: Dataset mentah terdiri dari **506 baris** dan **12 kolom** (`employee_id`, `age`, `gender`, `city`, `department`, `education_level`, `join_date`, `years_at_company`, `monthly_income`, `overtime_hours`, `job_satisfaction`, `attrition`).
-- **Statistik Deskriptif Awal**: Rata-rata usia karyawan berada di kisaran 31,72 tahun, rata-rata masa kerja 3,79 tahun, rata-rata pendapatan bulanan Rp10,29 juta (median Rp8,79 juta), rata-rata lembur 8,52 jam/bulan, dan skor kepuasan kerja rata-rata 3,25 dari 5.
+- **Inspeksi Struktur Data**: Dataset mentah terdiri dari **86 baris** dan **15 kolom** (`pegawai_id`, `jenis_kelamin`, `status_pernikahan`, `tempat_lahir`, `usia`, `pendidikan`, `status_pekerjaan`, `status_kepegawaian`, `tmt_mulai_tugas`, `masa_kerja_tahun`, `status_tetap_yayasan`, `penghasilan_juta`, `jam_lembur_bulan`, `kepuasan_kerja`, `attrition`).
+- **Statistik Deskriptif Awal**: Pada 84 pegawai unik (nilai valid sebelum imputasi), rata-rata usia adalah **34,76 tahun** (rentang 20–68 tahun), rata-rata masa kerja **7,05 tahun**, rata-rata penghasilan **Rp5,39 juta** (median Rp4,44 juta), rata-rata jam lembur/tugas tambahan **9,27 jam/bulan**, dan rata-rata skor kepuasan kerja **3,15** dari 5.
 
 ### 2.3 Peninjauan Kualitas Data (*Data Quality Assessment*)
-Dari pemeriksaan awal, ditemukan beberapa masalah kualitas data:
-1. **Missing Values**: Terdapat nilai kosong pada kolom `years_at_company` (27 baris / 5,34%), `monthly_income` (24 baris / 4,74%), `job_satisfaction` (17 baris / 3,36%), dan `age` (12 baris / 2,37%).
-2. **Data Duplikat**: Ditemukan **6 baris duplikat identik** sehingga setelah deduplikasi tersisa **500 baris unik**.
-3. **Outliers (Pencilan)**: Ditemukan nilai ekstrem pada `monthly_income` (hingga Rp54,20 juta) dan `overtime_hours` (hingga 45 jam/bulan).
+Dari pemeriksaan awal ditemukan beberapa masalah kualitas data nyata maupun hasil pengujian:
+1. **Missing Values**: Terdapat nilai kosong pada `status_pernikahan` (12 baris / 13,95%), `penghasilan_juta` (4 baris / 4,65%), `kepuasan_kerja` (3 baris / 3,49%), serta `tmt_mulai_tugas` dan `masa_kerja_tahun` (masing-masing 1 baris / 1,16%).
+2. **Data Duplikat**: Ditemukan **2 baris duplikat identik** sehingga setelah deduplikasi tersisa **84 baris unik**.
+3. **Outliers (Pencilan)**: Ditemukan nilai ekstrem pada `penghasilan_juta` (hingga Rp28,80 juta untuk pimpinan/struktural) dan `jam_lembur_bulan` (hingga 38 jam/bulan).
 4. **Konsistensi & Kesalahan Format**:
-   - Inkonsistensi penulisan kategori pada `city`: `"JKT"` (3 baris) dan `"jakarta"` (2 baris) yang seharusnya `"Jakarta"`.
-   - Inkonsistensi penulisan pada `gender`: `"L"` (2 baris) dan `"P"` (1 baris) yang seharusnya `"Laki-laki"` dan `"Perempuan"`.
-   - Nilai tidak masuk akal pada `age`: usia **`-3`** dan **`148`** (kesalahan input).
+   - Inkonsistensi penulisan kategori nyata pada `status_pernikahan`: terdapat **`"Menikah"`** (40 baris) dan **`"Sudah Menikah"`** (1 baris) yang bermakna sama.
+   - Pada data sumber mentah sebelum anonimisasi, kolom `nipy` juga sempat terdeteksi mengalami konversi notasi ilmiah Excel (mis. `1.9961113201910208e+17`), sehingga pemakaian `pegawai_id` terstandar sangat membantu konsistensi.
 
 ### 2.4 Eksplorasi Visual Awal (*EDA - Bagian Awal*)
-- **Distribusi Variabel**: Histogram menunjukkan `monthly_income` dan `overtime_hours` condong ke kanan (*right-skewed*).
-- **Hubungan Antar Variabel**: *Box plot* dan *heatmap* korelasi awal memperlihatkan bahwa karyawan yang `attrition = Yes` cenderung memiliki jam lembur lebih tinggi dan skor kepuasan kerja lebih rendah.
+- **Distribusi Variabel**: Histogram menunjukkan `penghasilan_juta`, `jam_lembur_bulan`, dan `masa_kerja_tahun` condong ke kanan (*right-skewed*).
+- **Hubungan Antar Variabel**: *Box plot* dan *heatmap* korelasi awal memperlihatkan bahwa pegawai dengan `attrition = Yes` cenderung memiliki skor kepuasan kerja lebih rendah, masa kerja lebih pendek, serta berstatus tidak tetap (`GTT`/`KTT`/`PTT`).
 
 ### 2.5 Penyelarasan dengan Kebutuhan Bisnis (*Business-Data Alignment*)
-- **Asesmen Nilai Data**: Variabel yang tersedia relevan untuk menjawab permasalahan *attrition*, mencakup aspek demografis, kompensasi, beban kerja, dan kepuasan kerja.
-- **Identifikasi Kebutuhan Tambahan**: Diperlukan *feature engineering* awal seperti rasio pendapatan terhadap masa kerja (`income_per_year_exp`) dan ekstraksi tahun/bulan masuk dari `join_date`. Untuk pengembangan lanjutan, data performa tahunan dan jarak tempat tinggal ke kantor akan sangat bermanfaat.
+- **Asesmen Nilai Data**: Variabel yang tersedia relevan untuk menjawab permasalahan retensi guru dan karyawan, mencakup demografi, status kepegawaian yayasan, masa kerja, kompensasi, beban tugas tambahan, dan kepuasan kerja.
+- **Identifikasi Kebutuhan Tambahan**: Diperlukan *feature engineering* seperti `penghasilan_per_tahun_kerja`, ekstraksi `tmt_tahun`, dan pengelompokan `kelompok_usia`.
 
 ---
 
 ## Bab 3: Memuat & Memeriksa Data (*Importing and Inspecting the Data*)
 
 ### 3.1 Import Library dan Loading Dataset
-Library utama yang digunakan meliputi `pandas`, `numpy`, `matplotlib`, `seaborn`, `missingno`, `scipy`, dan `scikit-learn`. Data dimuat dengan `pd.read_csv("../data/employee_attrition_hr.csv")`. Untuk pemodelan nantinya, pembagian data latih dan uji (*train-test split* 80:20 dengan *stratified sampling* pada `attrition`) dilakukan setelah tahap pembersihan dasar agar tidak terjadi kebocoran data (*data leakage*).
+Library utama yang digunakan meliputi `pandas`, `numpy`, `matplotlib`, `seaborn`, `missingno`, `scipy`, dan `scikit-learn`. Data dimuat menggunakan `pd.read_csv(...)`. Untuk tahap pemodelan, pembagian data latih dan uji (*train-test split* 80:20 dengan *stratified sampling* pada `attrition`) dilakukan setelah pembersihan dasar agar tidak terjadi kebocoran data (*data leakage*).
 
 ### 3.2 Inspeksi Dimensi dan Struktur Data
-- `df_raw.shape` menghasilkan **`(506, 12)`**.
+- `df_raw.shape` menghasilkan **`(86, 15)`**.
 - `df_raw.head()` menampilkan 5 baris pertama untuk memverifikasi *header* dan isi kolom.
-- `df_raw.columns.tolist()` memastikan seluruh 12 nama kolom terbaca dengan benar.
+- `df_raw.columns.tolist()` memastikan seluruh 15 kolom terbaca dengan benar.
 
 ### 3.3 Pemeriksaan Tipe Data dan Informasi Umum
-Berdasarkan output `df_raw.info()`:
-- **Numerik (`int64` / `float64`)**: `age`, `years_at_company`, `monthly_income`, `overtime_hours`, `job_satisfaction`.
-- **Kategorikal / Teks (`object`)**: `employee_id`, `gender`, `city`, `department`, `education_level`, `attrition`.
-- **Tanggal (`object` → perlu konversi ke `datetime64`)**: `join_date`.
+Berdasarkan `df_raw.info()`:
+- **Numerik (`int64` / `float64`)**: `usia`, `masa_kerja_tahun`, `penghasilan_juta`, `jam_lembur_bulan`, `kepuasan_kerja`.
+- **Kategorikal / Teks (`object`)**: `pegawai_id`, `jenis_kelamin`, `status_pernikahan`, `tempat_lahir`, `pendidikan`, `status_pekerjaan`, `status_kepegawaian`, `status_tetap_yayasan`, `attrition`.
+- **Tanggal (`object` → dikonversi ke `datetime64`)**: `tmt_mulai_tugas`.
 
 ### 3.4 Ringkasan Statistik Awal (*Summary Statistics*)
-Output `df_raw.describe()` menunjukkan rentang nilai awal, termasuk terdeteksinya nilai `min = -3` dan `max = 148` pada kolom `age` sebagai anomali input. Sementara `df_raw.describe(include="object")` memperlihatkan jumlah nilai unik (*unique values*) yang berlebih pada `city` (6 nilai unik padahal hanya 4 kota) dan `gender` (4 nilai unik padahal hanya 2 kategori).
+Output `df_raw.describe()` menunjukkan rentang nilai awal tiap fitur numerik (usia 20–68 tahun, masa kerja 0,2–31,4 tahun). Sementara `df_raw.describe(include="object")` dan `value_counts()` mendeteksi adanya 3 kategori pada `status_pernikahan` (`Menikah`, `Belum Menikah`, `Sudah Menikah`) yang seharusnya hanya 2 kategori.
 
 ---
 
 ## Bab 4: Penanganan Data yang Hilang (*Handling Missing Data*)
 
 ### 4.1 Identifikasi dan Visualisasi Nilai yang Hilang
-Tabel ringkasan *missing values* pada dataset mentah (506 baris):
+Tabel ringkasan *missing values* pada dataset mentah (86 baris):
 
 | Kolom | Jumlah Hilang | Persentase (%) |
 | :--- | :---: | :---: |
-| `years_at_company` | 27 | 5,34% |
-| `monthly_income` | 24 | 4,74% |
-| `job_satisfaction` | 17 | 3,36% |
-| `age` | 12 | 2,37% |
+| `status_pernikahan` | 12 | 13,95% |
+| `penghasilan_juta` | 4 | 4,65% |
+| `kepuasan_kerja` | 3 | 3,49% |
+| `tmt_mulai_tugas` | 1 | 1,16% |
+| `masa_kerja_tahun` | 1 | 1,16% |
 
-Visualisasi pola sebaran nilai kosong dilakukan menggunakan `missingno.matrix(df)` dan `missingno.bar(df)` untuk memastikan tidak ada pola blok hilang yang sistematis.
+Visualisasi pola sebaran nilai kosong dilakukan menggunakan `missingno.matrix(df_raw)` dan `missingno.bar(df_raw)`.
 
 ### 4.2 Analisis Mekanisme *Missing Data*
-Berdasarkan inspeksi matriks `missingno`, nilai yang hilang tersebar secara acak di berbagai departemen dan kota tanpa berkumpul pada satu segmen tertentu, sehingga dikategorikan sebagai **Missing Completely at Random (MCAR)** / **Missing at Random (MAR)**.
+Berdasarkan inspeksi matriks `missingno`, nilai yang hilang pada `status_pernikahan` berasal dari kekosongan pengisian formulir administrasi (tersebar di berbagai unit dan status kepegawaian), sehingga dikategorikan sebagai **Missing Completely at Random (MCAR)** / **Missing at Random (MAR)**.
 
 ### 4.3 Strategi Eliminasi (*Deletions*)
-Penghapusan baris (`dropna(axis=0)`) tidak dipilih untuk *missing values* karena akumulasi baris yang memiliki minimal satu nilai kosong mencapai ~15% dari total sampel (500 baris), yang akan mengurangi ukuran data latih secara signifikan. Penghapusan kolom (`dropna(axis=1)`) juga tidak dilakukan karena persentase hilang per kolom masih di bawah 6% dan semua fitur tersebut krusial.
+Penghapusan baris (`dropna(axis=0)`) tidak dipilih karena pada dataset berukuran 84 baris unik, menghapus ~20 baris yang memiliki minimal satu nilai kosong akan menghilangkan hampir seperempat sampel berharga. Penghapusan kolom (`dropna(axis=1)`) juga tidak dilakukan karena seluruh fitur tersebut relevan secara domain.
 
 ### 4.4 Strategi Imputasi (*Imputation Methods*)
-Pendekatan yang diterapkan setelah deduplikasi (500 baris) dan mengubah nilai `age` tidak valid (`-3`, `148`) menjadi `NaN`:
-- **Imputasi Median** untuk `age`, `years_at_company`, dan `monthly_income`: dipilih karena *median* jauh lebih tahan (*robust*) terhadap distribusi miring (*skewed*) dan pencilan dibandingkan *mean*.
-- **Imputasi Modus** untuk `job_satisfaction`: dipilih karena variabel ini berupa skor diskrit skala 1–5 (modus = `4`).
+Setelah menghapus 2 baris duplikat (menjadi 84 baris unik) dan menyeragamkan `"Sudah Menikah"` → `"Menikah"`:
+- **Imputasi Median** untuk `masa_kerja_tahun` (median = `5,2` tahun) dan `penghasilan_juta` (median = `4,44` juta): dipilih karena *median* tahan (*robust*) terhadap distribusi miring (*skewed*) dan pencilan.
+- **Imputasi Modus** untuk `kepuasan_kerja` (modus = `3`) dan `status_pernikahan` (modus = `"Menikah"`): dipilih karena keduanya merupakan variabel diskrit/kategorikal.
 
 ---
 
 ## Bab 5: Eksplorasi Karakteristik Data (*Exploring Data Characteristics*)
 
 ### 5.1 Analisis Statistik Deskriptif untuk Data Numerik
-Berikut ringkasan statistik deskriptif dari 500 baris unik (nilai valid sebelum imputasi):
+Ringkasan statistik deskriptif dari 84 pegawai unik (nilai valid sebelum imputasi):
 
 | Kolom | Mean | Median | Modus | Std. Dev | Varians | Min | Q1 | Q3 | Max |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `age` | 31,72 | 31,00 | 21 | 6,69 | 44,80 | 21 | 27,00 | 37,00 | 54 |
-| `years_at_company` | 3,79 | 3,50 | 3,6 | 2,22 | 4,92 | 0,2 | 2,00 | 5,30 | 10,5 |
-| `monthly_income` | 10,29 | 8,79 | 4,2 | 6,01 | 36,12 | 4,2 | 6,42 | 12,39 | 54,2 |
-| `overtime_hours` | 8,52 | 7,00 | 5 | 6,42 | 41,18 | 0 | 4,00 | 11,00 | 45 |
-| `job_satisfaction` | 3,25 | 3,00 | 4 | 1,23 | 1,52 | 1 | 2,00 | 4,00 | 5 |
+| `usia` | 34,76 | 32,00 | 25 | 9,97 | 99,32 | 20 | 27,00 | 42,00 | 68 |
+| `masa_kerja_tahun` | 7,05 | 5,20 | 5,2 | 5,68 | 32,31 | 0,2 | 2,30 | 10,10 | 31,4 |
+| `penghasilan_juta` | 5,39 | 4,44 | 2,2 | 4,12 | 16,95 | 2,2 | 3,38 | 5,61 | 28,8 |
+| `jam_lembur_bulan` | 9,27 | 7,50 | 4 | 7,93 | 62,95 | 0 | 4,00 | 13,00 | 38 |
+| `kepuasan_kerja` | 3,15 | 3,00 | 3 | 1,13 | 1,28 | 1 | 2,00 | 4,00 | 5 |
 
 ### 5.2 Analisis Bentuk Distribusi Data (*Skewness* dan *Kurtosis*)
 
 | Kolom | Skewness | Interpretasi Kemiringan | Excess Kurtosis | Interpretasi Keruncingan |
 | :--- | :---: | :--- | :---: | :--- |
-| `age` | 0,343 | Mendekati simetris (sedikit positif) | -0,232 | Platikurtik ringan (mendekati normal) |
-| `years_at_company` | 0,444 | Mendekati simetris (sedikit positif) | -0,370 | Platikurtik ringan |
-| `monthly_income` | **2,711** | **Positif skew ekstrem** (ekor panjang ke kanan) | **12,672** | **Leptokurtik** (runcing, banyak pencilan kanan) |
-| `overtime_hours` | **1,689** | **Positif skew kuat** (ekor ke kanan) | **4,179** | **Leptokurtik** (ekor tebal) |
-| `job_satisfaction` | -0,293 | Mendekati simetris (sedikit negatif) | -0,861 | Platikurtik (lebih datar dari normal) |
+| `usia` | 0,936 | Positif skew sedang | 0,265 | Mendekati mesokurtik |
+| `masa_kerja_tahun` | 1,200 | Positif skew kuat | 2,371 | Leptokurtik ringan |
+| `penghasilan_juta` | **3,812** | **Positif skew ekstrem** (ekor panjang ke kanan) | **16,939** | **Leptokurtik** (runcing, ada pencilan kanan) |
+| `jam_lembur_bulan` | **1,682** | **Positif skew kuat** (ekor ke kanan) | **2,983** | **Leptokurtik** (ekor tebal) |
+| `kepuasan_kerja` | -0,084 | Simetris | -0,580 | Platikurtik ringan |
 
-Visualisasi pendukung dibuat menggunakan grafik **Histogram + kurva Kernel Density Estimation (KDE)** untuk setiap variabel numerik.
+Visualisasi pendukung dibuat menggunakan **Histogram + kurva Kernel Density Estimation (KDE)** untuk seluruh variabel numerik.
 
 ---
 
 ## Bab 6: Transformasi Data (*Performing Data Transformation*)
 
 ### 6.1 Transformasi untuk Memperbaiki Distribusi (*Handling Skewness*)
-- **Alasan**: Algoritma linear seperti *Logistic Regression* bekerja lebih optimal jika fitur numerik mendekati distribusi normal.
-- **Metode**: Diterapkan transformasi **`log(x + 1)` (`np.log1p`)** pada `monthly_income` dan `overtime_hours` (karena `overtime_hours` memiliki nilai `0`).
+- **Alasan**: Model linear (seperti *Logistic Regression* dan *SVM*) bekerja lebih optimal jika fitur numerik mendekati distribusi simetris/normal.
+- **Metode**: Diterapkan transformasi **`log(x + 1)` (`np.log1p`)** pada `penghasilan_juta` dan `jam_lembur_bulan` (karena `jam_lembur_bulan` memiliki nilai `0`).
 - **Perbandingan Sebelum vs Sesudah**:
-  - `monthly_income`: *Skewness* turun drastis dari **`2,711`** menjadi **`0,566`**.
-  - `overtime_hours`: *Skewness* turun dari **`1,689`** menjadi **`-0,220`** (sangat mendekati simetris).
+  - `penghasilan_juta`: *Skewness* turun drastis dari **`3,812`** menjadi **`1,547`**.
+  - `jam_lembur_bulan`: *Skewness* turun dari **`1,682`** menjadi **`-0,417`** (mendekati simetris).
 
 ### 6.2 Transformasi Skala (*Scaling & Normalization*)
-- **Standardisasi (`StandardScaler`)**: Diterapkan pada `log_monthly_income` (menghasilkan *mean* = 0, *std* = 1) untuk algoritma berbasis linear/gradien seperti *Logistic Regression* dan *PCA*.
-- **Normalisasi (`MinMaxScaler`)**: Diterapkan pada fitur numerik untuk rentang `[0, 1]` apabila menggunakan algoritma berbasis jarak seperti *KNN* atau *SVM*.
+- **Standardisasi (`StandardScaler`)**: Diterapkan pada `log_penghasilan` (*mean* = 0, *std* = 1) untuk model linear atau PCA.
+- **Normalisasi (`MinMaxScaler`)**: Diterapkan pada `jam_lembur_bulan` ke rentang `[0, 1]` untuk algoritma berbasis jarak seperti *KNN*.
 
 ### 6.3 Konversi Data Kategorikal (*Categorical Encoding*)
-- **One-Hot Encoding**: Diterapkan pada kolom nominal tanpa urutan (`gender`, `city`, `department`) menggunakan `pd.get_dummies(..., drop_first=True)`.
-- **Ordinal Encoding**: Diterapkan pada kolom `education_level` karena memiliki hierarki jelas: `SMA` (0) → `D3` (1) → `S1` (2) → `S2` (3).
+- **Ordinal Encoding**: Diterapkan pada `pendidikan` karena memiliki tingkatan jelas: `SMA/SMK` (0) → `D3` (1) → `S1` (2) → `S2` (3).
+- **One-Hot Encoding**: Diterapkan pada variabel nominal (`jenis_kelamin`, `status_pernikahan`, `status_pekerjaan`, `status_kepegawaian`) menggunakan `pd.get_dummies(..., drop_first=True)`.
 
 ### 6.4 Pembuatan Fitur Baru (*Feature Engineering*)
-1. **Ekstraksi Waktu**: Memecah `join_date` menjadi fitur `join_year` dan `join_month`.
-2. **Agregasi & Rasio**: Membuat fitur `income_per_year_exp = monthly_income / (years_at_company + 0.5)` untuk mengukur laju kenaikan gaji terhadap lama bekerja.
-3. **Penyederhanaan Bins**: Mengelompokkan `age` menjadi `age_group`: *Muda* (20–30), *Produktif* (31–40), dan *Senior* (>40).
+1. **Ekstraksi Waktu**: Memecah `tmt_mulai_tugas` menjadi fitur `tmt_tahun`.
+2. **Agregasi & Rasio**: Membuat fitur `penghasilan_per_tahun_kerja = penghasilan_juta / (masa_kerja_tahun + 0.5)`.
+3. **Penyederhanaan Bins**: Mengelompokkan `usia` menjadi `kelompok_usia`: *Muda* (≤30), *Produktif* (31–45), dan *Senior* (>45).
 
 ---
 
 ## Bab 7: Visualisasi Hubungan Data (*Visualizing Relationship of Data*)
 
 ### 7.1 Analisis Distribusi Variabel Tunggal (*Univariate Analysis*)
-- **Variabel Numerik**: Histogram + KDE dan *box plot* menunjukkan mayoritas karyawan berpenghasilan antara Rp6,42 juta – Rp12,39 juta dan lembur 4 – 11 jam/bulan.
-- **Variabel Kategorikal**: *Count plot* menunjukkan distribusi departemen didominasi oleh **Operations** (152 karyawan / 30,4%) dan **Sales** (126 karyawan / 25,2%), sementara target `attrition` didominasi kelas `No` (379 / 75,8%) dibanding `Yes` (121 / 24,2%).
+- **Variabel Numerik**: Mayoritas pegawai berusia 27–42 tahun dengan masa kerja 2,3–10,1 tahun dan penghasilan Rp3,38–Rp5,61 juta.
+- **Variabel Kategorikal**: Komposisi profesi terdiri dari **Guru** (61 orang / 72,6%) dan **Karyawan** (23 orang / 27,4%). Status kepegawaian didominasi **GTT** (51 orang) dan **KTT** (16 orang), sedangkan pegawai tetap yayasan terdiri dari **GTY** (10) dan **KTY** (5).
 
 ### 7.2 Analisis Hubungan Antar Variabel (*Bivariate & Multivariate Analysis*)
-- **Kategorikal vs Target (`department` vs `attrition`)**: Departemen **Sales** memiliki tingkat *attrition* tertinggi sebesar **34,1%** (43 dari 126 karyawan), diikuti **HR** (24,6%), **Operations** (20,4%), **IT** (20,0%), dan **Finance** (20,0%).
-- **Kategorikal vs Numerik**: *Grouped box plot* dan *violin plot* menunjukkan karyawan yang `attrition = Yes` memiliki median jam lembur lebih tinggi dan skor kepuasan kerja lebih rendah dibanding yang bertahan.
+- **Status Kepegawaian vs Target (`status_kepegawaian` vs `attrition`)**:
+  - **GTT** memiliki tingkat risiko *attrition* tertinggi sebesar **43,1%** (22 dari 51), diikuti **KTT** sebesar **25,0%** (4 dari 16) dan **KTY** sebesar **20,0%** (1 dari 5).
+  - Sebaliknya, **GTY** memiliki tingkat *attrition* **0,0%** (0 dari 10).
+- **Status Pekerjaan vs Target**: Guru mencatat risiko *attrition* **36,1%** (22/61) dibanding Karyawan **26,1%** (6/23).
+- **Kategorikal vs Numerik**: *Box plot* memperlihatkan pegawai dengan `attrition = Yes` memiliki skor kepuasan kerja lebih rendah dan jam lembur/tugas tambahan lebih tinggi.
 
 ### 7.3 Analisis Korelasi dan Asosiasi
 Berdasarkan *heatmap* korelasi Pearson terhadap `attrition` (`Yes = 1`, `No = 0`):
-- `job_satisfaction` vs `attrition`: **`r = -0,346`** (korelasi negatif terkuat — semakin rendah kepuasan kerja, semakin tinggi risiko *resign*).
-- `overtime_hours` vs `attrition`: **`r = +0,262`** (korelasi positif terkuat — semakin tinggi jam lembur, semakin tinggi risiko *resign*).
-- `monthly_income` vs `attrition`: **`r = -0,147`** (gaji lebih rendah sedikit meningkatkan kecenderungan *resign*).
-- `age` (`r = -0,078`) dan `years_at_company` (`r = -0,074`) memiliki korelasi negatif lemah.
+- `kepuasan_kerja` vs `attrition`: **`r = -0,350`** (korelasi negatif terkuat — kepuasan rendah memicu risiko *resign*).
+- `masa_kerja_tahun` vs `attrition`: **`r = -0,281`** (pegawai dengan masa kerja lebih pendek lebih rentan keluar).
+- `jam_lembur_bulan` vs `attrition`: **`r = +0,206`** (beban tugas tambahan/lembur tinggi meningkatkan risiko *resign*).
+- `penghasilan_juta` vs `attrition`: **`r = -0,155`**.
+- `usia` vs `attrition`: **`r = -0,133`**.
 
 ---
 
@@ -174,38 +178,33 @@ Berdasarkan *heatmap* korelasi Pearson terhadap `attrition` (`Yes = 1`, `No = 0`
 
 ### 8.1 Metode Deteksi Pencilan
 Deteksi dilakukan pada dua variabel dengan *skewness* tinggi:
-- **Pendekatan IQR** ($< Q_1 - 1{,}5 \times \text{IQR}$ atau $> Q_3 + 1{,}5 \times \text{IQR}$):
-  - `monthly_income`: terdeteksi **14 pencilan** (batas atas Rp21,35 juta).
-  - `overtime_hours`: terdeteksi **28 pencilan** (batas atas 21,5 jam).
+- **Pendekatan IQR** ($> Q_3 + 1{,}5 \times \text{IQR}$):
+  - `penghasilan_juta`: terdeteksi **6 pencilan** (batas atas Rp8,96 juta).
+  - `jam_lembur_bulan`: terdeteksi **4 pencilan** (batas atas 26,50 jam).
 - **Pendekatan Z-Score** ($|Z| > 3$):
-  - `monthly_income`: terdeteksi **8 pencilan**.
-  - `overtime_hours`: terdeteksi **6 pencilan**.
+  - `penghasilan_juta`: terdeteksi **2 pencilan**.
+  - `jam_lembur_bulan`: terdeteksi **3 pencilan**.
 - Visualisasi *box plot* digunakan untuk memetakan sebaran titik ekstrem sebelum penanganan.
 
 ### 8.2 Keputusan Perlakuan Terhadap Pencilan (*Treatment Decisions*)
-Strategi yang dipilih disesuaikan dengan konteks domain HR:
-1. **Penghapusan / Koreksi Input (*Trimming*)**: Diterapkan pada nilai `age` tidak masuk akal (`-3` dan `148`) karena terbukti merupakan kesalahan input sistem.
-2. **Pembatasan Nilai (*Capping / Winsorization*) pada Persentil ke-99**: Diterapkan pada `monthly_income` agar gaji level eksekutif (Rp45–54 juta) tidak mendistorsi model linear, tanpa harus menghapus baris karyawan tersebut.
-3. **Dipertahankan (*Retention*)**: Diterapkan pada `overtime_hours` ekstrem (hingga 45 jam/bulan) karena merupakan kondisi beban kerja nyata di lapangan yang justru menjadi indikator kuat risiko *attrition*.
+Strategi disesuaikan dengan konteks kepegawaian institusi:
+1. **Pembatasan Nilai (*Capping / Winsorization*) pada Persentil ke-97**: Diterapkan pada `penghasilan_juta` agar penghasilan pimpinan/struktural senior (Rp24,5–28,8 juta) tidak mendistorsi model tanpa menghapus baris pegawai tersebut.
+2. **Dipertahankan (*Retention*)**: Diterapkan pada `jam_lembur_bulan` ekstrem (hingga 38 jam/bulan) karena mencerminkan beban kerja nyata (misalnya kepanitiaan atau tugas tambahan) yang relevan untuk mendeteksi risiko kelelahan (*burnout*).
 
 ---
 
 ## Bab 9: Kesimpulan & Temuan Utama (*Communicate Findings and Insights*)
 
 ### 9.1 Rangkuman Temuan Utama (*Key Insights & Patterns*)
-1. **Pola Dominan**: Tingkat *attrition* keseluruhan adalah **24,2%**, dengan tingkat tertinggi terjadi di departemen **Sales (34,1%)**—jauh di atas rata-rata departemen lain (~20%).
-2. **Korelasi Terkuat**: **Kepuasan kerja rendah (`r = -0,346`)** dan **jam lembur tinggi (`r = +0,262`)** adalah dua pendorong utama pengunduran diri karyawan.
-3. **Anomali Menarik**: Ditemukan 6 baris duplikat, 8 inkonsistensi label kategori (`"JKT"`, `"jakarta"`, `"L"`, `"P"`), serta 2 nilai usia tidak logis (`-3` dan `148`) yang berhasil dibersihkan sebelum analisis.
+1. **Pola Dominan**: Risiko *attrition* keseluruhan sebesar **33,3%** (28 dari 84 pegawai), terkonsentrasi pada **Guru Tidak Tetap / GTT (43,1%)**, sementara **GTY mencatat 0,0%** *attrition*.
+2. **Korelasi Terkuat**: **Kepuasan kerja rendah (`r = -0,350`)**, **masa kerja pendek (`r = -0,281`)**, dan **jam lembur/tugas tambahan tinggi (`r = +0,206`)** merupakan faktor pendorong utama.
+3. **Temuan Kualitas Data Nyata**: Ditemukan 12 data `status_pernikahan` kosong, inkonsistensi label `"Menikah"` vs `"Sudah Menikah"`, 1 data tanpa `tmt_mulai_tugas`, serta perlunya anonimisasi atribut sensitif (NIK/KK/Alamat).
 
 ### 9.2 Keterbatasan dan Kendala Analisis (*Limitations & Constraints*)
-- **Ukuran Sampel & Missing Values**: Dataset hanya mencakup 500 karyawan unik dengan ~2%–5% *missing values* pada 4 kolom sehingga memerlukan imputasi.
-- **Dimensi Fitur Terbatas**: Belum tersedia variabel penting lain seperti skor kinerja tahunan, jarak tempuh rumah–kantor, serta riwayat promosi.
+- **Ukuran Sampel**: Dataset mencakup 84 pegawai unik sehingga rentan terhadap varians tinggi jika dibagi terlalu banyak segmen.
+- **Penyesuaian Data**: Karena data administrasi asli belum mencatat riwayat gaji, jam lembur, dan alasan *resign*, kolom-kolom tersebut merupakan penyesuaian simulatif untuk melengkapi analisis EDA.
 
 ### 9.3 Rekomendasi Langkah Selanjutnya (*Next Steps & Model Recommendations*)
-1. **Rekomendasi Model Machine Learning**:
-   - Karena hubungan antar fitur bersifat non-linear, terdapat campuran fitur kategorikal & numerik, serta ada pencilan yang sengaja dipertahankan (`overtime_hours`), sangat direkomendasikan menggunakan model berbasis pohon seperti **Random Forest** atau **XGBoost** (dibandingkan regresi logistik standar).
-2. **Rekomendasi Feature Engineering & Penanganan Imbalance**:
-   - Karena kelas target tidak seimbang (75,8% `No` vs 24,2% `Yes`), terapkan teknik **SMOTE** (*Synthetic Minority Over-sampling Technique*) atau parameter `class_weight="balanced"` hanya pada data latih (*training set*) saat pemodelan.
-3. **Rekomendasi Bisnis (HR)**:
-   - Evaluasi beban kerja dan skema kompensasi lembur khususnya di departemen **Sales**, serta lakukan survei kepuasan berkala bagi karyawan dengan jam lembur > 15 jam/bulan.
-
+1. **Rekomendasi Model Machine Learning**: Karena terdapat interaksi non-linear, fitur campuran kategorikal & numerik, serta pencilan yang dipertahankan, direkomendasikan menggunakan model berbasis pohon seperti **Random Forest** atau **XGBoost** (dibanding regresi logistik standar).
+2. **Penanganan Imbalance**: Terapkan **SMOTE** atau `class_weight="balanced"` hanya pada data latih (*training set*) saat pemodelan karena proporsi target `Yes` (33,3%) lebih kecil dari `No` (66,7%).
+3. **Rekomendasi Kebijakan SDM Sekolah/Yayasan**: Prioritaskan program retensi dan jalur pengangkatan bagi **GTT/KTT** dengan masa kerja di bawah 5 tahun, serta evaluasi distribusi tugas tambahan agar tidak menumpuk pada pegawai tertentu.
